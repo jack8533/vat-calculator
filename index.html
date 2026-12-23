@@ -33,13 +33,14 @@
     <div class="calculator">
         <h1>간편 부가세 계산기</h1>
         <div class="tab">
-            <button class="tab-btn active" onclick="setMode('supply')">공급가액 기준</button>
-            <button class="tab-btn" onclick="setMode('total')">합계금액 기준</button>
+            <button class="tab-btn active" onclick="setMode('supply', this)">공급가액 기준</button>
+            <button class="tab-btn" onclick="setMode('total', this)">합계금액 기준</button>
         </div>
 
         <div class="form-group">
             <label id="inputLabel" for="amount">공급가액 (원)</label>
-            <input type="text" id="amount" placeholder="금액을 입력하세요" oninput="calculate(this)">
+            <input type="text" id="amount" placeholder="금액을 입력하세요" inputmode="numeric" oninput="calculate(this)">
+            <p id="inputError" style="display:none;color:#dc2626;font-size:0.85rem;margin-top:6px;">0 이상의 정수만 입력해 주세요.</p>
         </div>
 
         <div class="result-box">
@@ -61,14 +62,14 @@
     <script>
         let mode = 'supply';
 
-        function setMode(selectedMode) {
+        function setMode(selectedMode, btn) {
             mode = selectedMode;
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             if(mode === 'supply') {
-                event.target.classList.add('active');
+                btn.classList.add('active');
                 document.getElementById('inputLabel').innerText = '공급가액 (원)';
             } else {
-                event.target.classList.add('active');
+                btn.classList.add('active');
                 document.getElementById('inputLabel').innerText = '합계금액 (부가세 포함) (원)';
             }
             calculate(document.getElementById('amount'));
@@ -79,7 +80,17 @@
         }
 
         function calculate(input) {
-            let rawVal = input.value.replace(/[^0-9]/g, '');
+            const errorEl = document.getElementById('inputError');
+            const cleaned = input.value.replace(/,/g, '').trim();
+            if (cleaned !== '' && !/^\d+$/.test(cleaned)) {
+                errorEl.style.display = 'block';
+                document.getElementById('resSupply').innerText = '0 원';
+                document.getElementById('resVat').innerText = '0 원';
+                document.getElementById('resTotal').innerText = '0 원';
+                return;
+            }
+            errorEl.style.display = 'none';
+            let rawVal = cleaned;
             if(rawVal === '') {
                 input.value = '';
                 document.getElementById('resSupply').innerText = '0 원';
